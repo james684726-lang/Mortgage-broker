@@ -18,7 +18,7 @@ export function Footer() {
                 <Image
                   width={100}
                   height={100}
-                  src="/img/logoW.png"
+                  src="/img/logow.png"
                   alt="logo"
                   className="w-24 md:w-40 h-auto object-contain"
                 />
@@ -38,7 +38,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/buy-home/loan-programs"
+                  href="/learning-center/loan-programs"
                   className="text-white hover:text-primary transition-colors text-sm"
                 >
                   Loan Programs
@@ -54,7 +54,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/mortgage"
+                  href="/buy-a-home"
                   className="text-white hover:text-primary transition-colors text-sm"
                 >
                   Mortgages
@@ -62,7 +62,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/calculators"
+                  href="/mortgage-Calculators"
                   className="text-white hover:text-primary transition-colors text-sm"
                 >
                   Calculators
@@ -77,7 +77,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/buy-home/mortgage-basics"
+                  href="/learning-center/mortgage-basics"
                   className="text-white hover:text-primary transition-colors text-sm"
                 >
                   Mortgage Basics
@@ -85,7 +85,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/learning-center"
+                  href="/learning-center/loan-programs"
                   className="text-white hover:text-primary transition-colors text-sm"
                 >
                   Learning Center
@@ -93,7 +93,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/buy-home/faq"
+                  href="/learning-center/faq"
                   className="text-white hover:text-primary transition-colors text-sm"
                 >
                   FAQ
@@ -101,7 +101,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/buy-home/blog"
+                  href="/learning-center/blog"
                   className="text-white hover:text-primary transition-colors text-sm"
                 >
                   Blog

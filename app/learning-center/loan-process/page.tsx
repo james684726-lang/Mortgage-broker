@@ -89,11 +89,12 @@ export default function LoanProcessPage() {
 
             {/* ===== Step 1: Find Out How Much You Can Borrow ===== */}
             <motion.div
+              id="how-much-can-i-borrow"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: 0.2 }}
-              className="mb-10"
+              className="mb-10 scroll-mt-24"
             >
               <h3 className="text-xl font-bold text-[#1D87A1] mb-3 flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full bg-[#1D87A1] text-white flex items-center justify-center text-sm font-bold">
@@ -102,28 +103,22 @@ export default function LoanProcessPage() {
                 Find Out How Much You Can Borrow
               </h3>
               <p className="text-gray-600 text-sm leading-relaxed mb-3">
-                The first step in obtaining a loan is to determine how much money you can borrow. In case of buying a home, you should determine how much home you can afford even before you begin looking. By answering a few simple questions, we will calculate your buying power, based on standard lender guidelines.
+                Start by understanding your borrowing power before you begin
+                looking for a home. We can help estimate a comfortable price
+                range using your income, debts, available funds and applicable
+                lending guidelines. Prequalification is an initial estimate;
+                preapproval involves a more detailed review of your financial
+                information and may strengthen your offer. Neither guarantees
+                final loan approval.
               </p>
 
               <Link
-                href="#"
+                href="/buy-a-home"
                 className="inline-flex items-center gap-2 text-[#1D87A1] font-semibold hover:underline"
               >
-                Click here to Pre-Qualify.
+                Get Prequalified
                 <ArrowRight size={16} />
               </Link>
-
-              <p className="text-gray-600 text-sm leading-relaxed mt-3">
-                You may also elect to get pre-approved for a loan which requires verification of your income, credit, assets and liabilities. It is recommended that you get pre-approved before you start looking for your new house so you:
-              </p>
-
-              <ul className="list-disc pl-5 mt-2 space-y-1 text-gray-600 text-sm">
-                <li>Look for properties within your range.</li>
-                <li>
-                  Be in a better position when negotiating with the seller (seller knows your loan is already approved).
-                </li>
-                <li>Close your loan quicker.</li>
-              </ul>
             </motion.div>
 
             {/* ===== More on Pre-Qualification ===== */}
@@ -135,46 +130,42 @@ export default function LoanProcessPage() {
               className="mb-10"
             >
               <h3 className="text-xl font-bold text-[#1D87A1] mb-4">
-                More on Pre-Qualification
+                More on Prequalification
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                 {[
-                  { icon: TrendingUp, label: "LTV and Debt-to-Income Ratios" },
-                  { icon: CreditCard, label: "FICO™ Credit Score" },
-                  { icon: Briefcase, label: "Self Employed Borrower" },
-                  { icon: DollarSign, label: "Source of down payment" },
+                  { icon: TrendingUp, label: "LTV and Debt-to-Income Ratios", href: "#ltv-dti" },
+                  { icon: CreditCard, label: "FICO™ Credit Score", href: "#fico-credit-score" },
+                  { icon: Briefcase, label: "Self-Employed Borrowers", href: "#self-employed" },
+                  { icon: DollarSign, label: "Source of Down Payment", href: "#down-payment" },
                 ].map((item, idx) => (
-                  <div
+                  <a
                     key={idx}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-[#F8FAFB] border border-gray-100"
+                    href={item.href}
+                    className="flex items-center gap-3 p-3 rounded-xl bg-[#F8FAFB] border border-gray-100 hover:border-[#1D87A1]/30 transition-colors"
                   >
                     <item.icon size={18} className="text-[#1D87A1]" />
                     <span className="text-sm text-gray-700 font-medium">
                       {item.label}
                     </span>
-                  </div>
+                  </a>
                 ))}
               </div>
 
               {/* LTV and Debt-to-Income Ratios */}
-              <div className="bg-[#F8FAFB] rounded-2xl p-5 mb-4">
+              <div id="ltv-dti" className="bg-[#F8FAFB] rounded-2xl p-5 mb-4 scroll-mt-24">
                 <h4 className="text-base font-bold text-[#1D87A1] mb-2 flex items-center gap-2">
                   <TrendingUp size={18} />
                   LTV and Debt-to-Income Ratios
                 </h4>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  LTV or Loan-To-Value ratio is the maximum amount of exposure
-                  that a lender is willing to accept in financing your purchase.
-                  Lenders are usually prepared to lend a higher percentage of
-                  the value, even up to 100%, to creditworthy borrowers. Another
-                  consideration in approving the maximum amount of loan for a
-                  particular borrower is the ratio of monthly debt payments
-                  (such as auto and personal loans) to income. Rule of thumb
-                  states that your monthly mortgage payments should not exceed
-                  1/3 of your gross monthly income. Therefore, borrowers with
-                  high debt-to-income ratio need to pay a higher down payment in
-                  order to qualify for a lower LTV ratio.
+                  Loan-to-value (LTV) compares your mortgage amount with the
+                  value of the property. Debt-to-income (DTI) compares your
+                  monthly debt obligations, including the proposed housing
+                  payment, with your gross monthly income. Both help lenders
+                  evaluate eligibility and risk. Requirements vary by program,
+                  so we will help you understand which guidelines apply.
                 </p>
                 <button
                   onClick={scrollToTop}
@@ -185,26 +176,19 @@ export default function LoanProcessPage() {
               </div>
 
               {/* FICO Credit Score */}
-              <div className="bg-[#F8FAFB] rounded-2xl p-5 mb-4">
+              <div id="fico-credit-score" className="bg-[#F8FAFB] rounded-2xl p-5 mb-4 scroll-mt-24">
                 <h4 className="text-base font-bold text-[#1D87A1] mb-2 flex items-center gap-2">
                   <CreditCard size={18} />
                   FICO™ Credit Score
                 </h4>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  FICO™ Credit Scores are widely used by almost all types of
-                  lenders in their credit decision. It is a quantified measure
-                  of creditworthiness of an individual, which is derived from
-                  mathematical models developed by Fair Isaac and Company in San
-                  Rafael, California. FICO™ scores reflect credit risk of the
-                  individual in comparison with that of general population. It
-                  is based on a number of factors including past payment
-                  history, total amount of borrowing, length of credit history,
-                  search for new credit, and type of credit established. When
-                  you begin shopping around for a new credit card or a loan,
-                  every time a lender runs your credit report it adversely
-                  effects your credit score. It is, therefore, advisable that
-                  you authorize the lender/broker to run your credit report only
-                  after you have chosen to apply for a loan through them.
+                  Your credit score helps lenders assess how you have managed
+                  borrowing and repayment. Payment history, balances, credit
+                  history and recent applications can influence your score.
+                  Mortgage rate-shopping inquiries made within certain
+                  scoring-model windows may be treated as a single inquiry.
+                  Review your credit reports and discuss any concerns before
+                  applying.
                 </p>
                 <button
                   onClick={scrollToTop}
@@ -215,21 +199,18 @@ export default function LoanProcessPage() {
               </div>
 
               {/* Self Employed Borrowers */}
-              <div className="bg-[#F8FAFB] rounded-2xl p-5 mb-4">
+              <div id="self-employed" className="bg-[#F8FAFB] rounded-2xl p-5 mb-4 scroll-mt-24">
                 <h4 className="text-base font-bold text-[#1D87A1] mb-2 flex items-center gap-2">
                   <Briefcase size={18} />
-                  Self Employed Borrowers
+                  Self-Employed Borrowers
                 </h4>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Self employed individuals often find that there are greater
-                  hurdles to borrowing for them than an employed person. For
-                  many conventional lenders the problem with lending to the self
-                  employed person is documenting an applicant's income.
-                  Applicants with jobs can provide lenders with pay stubs, and
-                  lenders can verify the information through their employer. In
-                  the absence of such verifiable employment records, lenders
-                  rely on income tax returns, which they typically require for 2
-                  years.
+                  If you work for yourself, lenders may request additional
+                  records to establish stable, qualifying income. These can
+                  include personal or business tax returns, profit and loss
+                  statements and bank statements, depending on the program. We
+                  can help identify the documents needed for your
+                  circumstances.
                 </p>
                 <button
                   onClick={scrollToTop}
@@ -240,19 +221,17 @@ export default function LoanProcessPage() {
               </div>
 
               {/* Source of Down Payment */}
-              <div className="bg-[#F8FAFB] rounded-2xl p-5">
+              <div id="down-payment" className="bg-[#F8FAFB] rounded-2xl p-5 scroll-mt-24">
                 <h4 className="text-base font-bold text-[#1D87A1] mb-2 flex items-center gap-2">
                   <DollarSign size={18} />
                   Source of Down Payment
                 </h4>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Lenders expect borrowers to come up with sufficient cash for
-                  the down payment and other fees payable by the borrower at the
-                  time of funding the loan. Generally, down payment requirements
-                  are made with funds the borrowers have saved. If a borrower
-                  does not have the required down payment they may receive "gift
-                  funds" from an acceptable donor with a signed letter stating
-                  that the gifted funds do not have to be paid back.
+                  Your down payment and closing funds may come from savings or
+                  other eligible sources. Some programs permit documented gifts
+                  or assistance from approved sources. Keep records of
+                  transfers and deposits, and check with your loan officer
+                  before moving funds.
                 </p>
                 <button
                   onClick={scrollToTop}
@@ -263,114 +242,96 @@ export default function LoanProcessPage() {
               </div>
             </motion.div>
 
-            {/* ===== Fixed vs Adjustable ===== */}
+            {/* ===== Step 2: Choose the Right Home Loan ===== */}
             <motion.div
+              id="choose-the-right-loan"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: 0.4 }}
-              className="mb-10"
+              className="mb-10 scroll-mt-24"
             >
-              <h3 className="text-xl font-bold text-[#1D87A1] mb-3">
-                Home Loans Come in Many Shapes and Sizes
+              <h3 className="text-xl font-bold text-[#1D87A1] mb-3 flex items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-[#1D87A1] text-white flex items-center justify-center text-sm font-bold">
+                  2
+                </span>
+                Choose the Right Home Loan
               </h3>
               <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                Deciding which loan makes the most sense for your financial
-                situation and goals means understanding the benefits of each.
-                Whether you are buying a home or refinancing, there are 2 basic
-                types of home loans. Each has different reasons you'd choose
-                them.
+                Every borrower has different goals, whether purchasing a first
+                home, moving to a new property or refinancing. Compare loan
+                terms, upfront expenses, monthly payments and long-term costs to
+                find an option that fits your financial situation.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Fixed Rate */}
                 <div className="bg-[#F8FAFB] rounded-2xl p-5 border-l-4 border-[#1D87A1]">
                   <h4 className="text-base font-bold text-[#1D87A1] mb-2">
-                    1) Fixed Rate Mortgage
+                    Fixed-Rate Mortgage
                   </h4>
-                  <p className="text-sm text-gray-600 leading-relaxed mb-2">
-                    Fixed rate mortgages usually have terms lasting 15 or 30
-                    years. Throughout those years, the interest rate and monthly
-                    payments remain the same. You would select this type of loan
-                    when you:
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    A fixed-rate loan offers a consistent interest rate and
+                    predictable principal and interest payments. It can be a
+                    good fit if you prefer stability and want protection from
+                    future rate increases. Your total housing payment may still
+                    change if taxes or insurance change.
                   </p>
-                  <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-                    <li>Plan to live in home more than 7 years</li>
-                    <li>Like the stability of a fixed principal/interest payment</li>
-                    <li>Don't want to run the risk of future monthly payment increases</li>
-                    <li>Think your income and spending will stay the same</li>
-                  </ul>
                 </div>
 
                 {/* Adjustable Rate */}
                 <div className="bg-[#F8FAFB] rounded-2xl p-5 border-l-4 border-[#30ACBF]">
                   <h4 className="text-base font-bold text-[#30ACBF] mb-2">
-                    2) Adjustable Rate Mortgage
+                    Adjustable-Rate Mortgage
                   </h4>
-                  <p className="text-sm text-gray-600 leading-relaxed mb-2">
-                    Adjustable Rate Mortgages (often called ARMs) typically last
-                    for 15 or 30 years, just like fixed rate mortgages. But
-                    during those years, the interest rate on the loan may go up
-                    or down. Monthly payments increase or decrease. You would
-                    select this type of loan when you:
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    An ARM generally offers an initial fixed-rate period
+                    followed by scheduled adjustments. It may suit borrowers who
+                    understand the potential for payment changes and have a plan
+                    for future costs. Compare the initial rate, adjustment caps
+                    and maximum payment before deciding.
                   </p>
-                  <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-                    <li>Plan to stay in your home less than 5 years</li>
-                    <li>Don't mind having your monthly payment periodically change (up or down)</li>
-                    <li>Comfortable with the risk of possible payment increases in future</li>
-                    <li>Think your income will probably increase in the future</li>
-                  </ul>
                 </div>
               </div>
 
-              <p className="text-sm text-gray-600 leading-relaxed mt-4">
-                By carefully considering the above factors and seeking our
-                professional advice, you should be able to select the one loan
-                that matches your present condition as well as your future
-                financial goals.
-              </p>
-
               <Link
-                href="#"
-                className="inline-flex items-center gap-2 mt-3 px-6 py-3 bg-[#1D87A1] text-white rounded-xl font-semibold hover:bg-[#2D89A1] transition-colors shadow-lg hover:shadow-xl"
+                href="/buy-a-home"
+                className="inline-flex items-center gap-2 mt-5 px-6 py-3 bg-[#1D87A1] text-white rounded-xl font-semibold hover:bg-[#2D89A1] transition-colors shadow-lg hover:shadow-xl"
               >
-                Click To Apply For A Loan
+                Apply for a Loan
                 <ChevronRight size={18} />
               </Link>
             </motion.div>
 
-            {/* ===== Application Process ===== */}
+            {/* ===== Step 3: The Loan Approval Process ===== */}
             <motion.div
+              id="loan-approval-process"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: 0.5 }}
-              className="mb-10"
+              className="mb-10 scroll-mt-24"
             >
-              <h3 className="text-xl font-bold text-[#1D87A1] mb-3">
+              <h3 className="text-xl font-bold text-[#1D87A1] mb-3 flex items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-[#1D87A1] text-white flex items-center justify-center text-sm font-bold">
+                  3
+                </span>
                 The Loan Approval Process
               </h3>
               <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                Although lenders conform to standards set by government agencies,
-                loan approval guidelines vary depending on the terms of each
-                loan. In general, approval is based on two factors: your ability
-                and willingness to repay the loan and the value of the property.
-              </p>
-              <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                Once your loan application has been received we will start the
-                loan approval process immediately. Your loan processor will
-                verify all of the information you have given. If any
-                discrepancies are found, either the processor or your loan
-                officer will troubleshoot to straighten them out. This
-                information includes:
+                After you submit your application, the loan team reviews your
+                information and gathers supporting documentation. Underwriting
+                evaluates your ability to repay and whether the property meets
+                the loan requirements. Your loan officer or processor will help
+                resolve questions and communicate any additional conditions.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 {[
-                  { icon: Briefcase, label: "Income/Employment Check", desc: "Is your income sufficient to cover monthly payments? Industry guidelines are used to evaluate your income and your debts." },
-                  { icon: CreditCard, label: "Credit Check", desc: "What is your ability to repay debts when due? Your credit report is reviewed to determine the type and terms of previous loans." },
-                  { icon: DollarSign, label: "Asset Evaluation", desc: "Do you have the funds necessary to make the down payment and pay closing costs?" },
-                  { icon: Home, label: "Property Appraisal", desc: "Is there sufficient value in the property? The property is appraised to determine market value." },
+                  { icon: Briefcase, label: "Income and Employment Verification", desc: "The lender reviews your income, employment history and debts to determine whether you meet the program’s repayment requirements." },
+                  { icon: CreditCard, label: "Credit Review", desc: "Your credit report is reviewed to evaluate payment history, existing obligations and other relevant credit factors." },
+                  { icon: DollarSign, label: "Asset Verification", desc: "The lender confirms that you have eligible funds for the down payment, closing costs and any required reserves." },
+                  { icon: Home, label: "Property Appraisal", desc: "An appraisal or other permitted valuation method helps establish the property value and assess whether it meets applicable requirements." },
                 ].map((item, idx) => (
                   <div
                     key={idx}
@@ -391,71 +352,86 @@ export default function LoanProcessPage() {
 
               <div className="bg-[#F8FAFB] rounded-2xl p-5 mb-4">
                 <h4 className="text-sm font-bold text-[#1D87A1] mb-2">
-                  Other Documentation
+                  Additional Documentation
                 </h4>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  In some cases, additional documentation might be required
-                  before making a final determination regarding your loan
+                  Depending on your circumstances, the lender may request
+                  further records or explanations before issuing final
                   approval.
                 </p>
               </div>
 
               <h4 className="text-sm font-bold text-[#1D87A1] mb-2">
-                In order to improve your chances of getting a loan approval:
+                Tips for Keeping Your Application on Track
               </h4>
               <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
-                <li>Fill out your loan application completely. You may use our online forms to expedite the process.</li>
-                <li>Respond promptly to any requests for additional documentation especially if your rate is locked or if your loan is to close by a certain date.</li>
-                <li>Do not move money into or from your bank accounts without a paper trail. If you are receiving money from friends, family or other relatives, please prepare a gift letter and contact us.</li>
-                <li>Do not make any major purchases until your loan is closed. Purchases cause your debts to increase and might have an adverse affect on your current application.</li>
-                <li>Do not go out of town around your loan's closing date. If you plan to be out of town, you may want to sign a Power of Attorney.</li>
+                <li>Complete your application accurately and provide requested documents as early as possible.</li>
+                <li>Respond promptly to requests from your loan team, especially when a rate lock or closing deadline is approaching.</li>
+                <li>Keep a clear record of large deposits, transfers and gifts; discuss changes with your loan officer.</li>
+                <li>Avoid taking on new debt or making major purchases without checking how they could affect your approval.</li>
+                <li>Tell your loan team about planned travel or scheduling conflicts so signing arrangements can be coordinated.</li>
               </ul>
             </motion.div>
 
-            {/* ===== Closing ===== */}
+            {/* ===== Step 4: Review and Close Your Loan ===== */}
             <motion.div
+              id="review-and-close"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: 0.6 }}
-              className="mb-10"
+              className="mb-10 scroll-mt-24"
             >
+              <h3 className="text-xl font-bold text-[#1D87A1] mb-3 flex items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-[#1D87A1] text-white flex items-center justify-center text-sm font-bold">
+                  4
+                </span>
+                Review and Close Your Loan
+              </h3>
               <p className="text-gray-600 text-sm leading-relaxed">
-                After your loan is approved, you are ready to sign the final
-                loan documents. You must review the documents prior to signing
-                and make sure that the interest rate and loan terms are what you
-                were promised. Also, verify that the name and address on the
-                loan documents are accurate. The signing normally takes place in
-                front of a notary public.
+                Once your loan is ready for closing, review your final
+                disclosures and loan documents carefully. Confirm the interest
+                rate, loan terms, closing costs and personal information before
+                signing. For most covered mortgages, the Closing Disclosure must
+                be received at least three business days before consummation.
+                Your closing team will explain how to sign and provide any
+                required funds.
               </p>
-              <p className="text-gray-600 text-sm leading-relaxed mt-3">
-                There are also several fees associated with obtaining a mortgage
-                and transferring property ownership which you will be expected
-                to pay at closing. Bring a cashiers check for the down payment
-                and closing costs if required. Personal checks are normally not
-                accepted. You also will need to show your homeowner's insurance
-                policy, and any other requirements such as flood insurance, plus
-                proof of payment.
-              </p>
-              <p className="text-gray-600 text-sm leading-relaxed mt-3">
-                Your loan will normally close shortly after you have signed the
-                loan documents. On owner occupied refinance loan transactions
-                federal law requires that you have 3 days to review the
-                documents before your loan transaction can close.
-              </p>
+
+              <div className="bg-[#F8FAFB] rounded-2xl p-5 mt-4">
+                <h4 className="text-base font-bold text-[#1D87A1] mb-2">
+                  Prepare for Closing Day
+                </h4>
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  Arrange homeowners insurance and any other required coverage,
+                  and confirm the amount and accepted method of payment with
+                  your settlement agent. Independently verify any wire
+                  instructions using a trusted phone number to protect against
+                  fraud. After signing and satisfying remaining conditions, the
+                  loan can fund and the transaction can be completed. Certain
+                  refinances of a principal residence may have a separate
+                  three-business-day right of rescission.
+                </p>
+              </div>
             </motion.div>
 
             {/* ===== Get a Quick Quote Form ===== */}
             <motion.div
+              id="quick-quote"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: 0.7 }}
-              className="bg-[#F8FAFB] rounded-2xl p-6 sm:p-8"
+              className="bg-[#F8FAFB] rounded-2xl p-6 sm:p-8 scroll-mt-24"
             >
-              <h3 className="text-xl font-bold text-[#1D87A1] mb-4 text-center">
+              <h3 className="text-xl font-bold text-[#1D87A1] mb-2 text-center">
                 Get a Quick Quote
               </h3>
+              <p className="text-sm text-gray-600 leading-relaxed text-center mb-4">
+                Ready to explore your mortgage options? Share a few details
+                about your financing needs and a mortgage professional can help
+                you understand the next steps.
+              </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -606,8 +582,7 @@ export default function LoanProcessPage() {
                 <div className="text-xs text-gray-400 leading-relaxed border-t border-gray-200 pt-4 mt-2">
                   By providing your phone number and/or email and clicking
                   "Submit" you agree to our Terms of Service and Privacy Policy
-                  and consent to receive marketing communications from LHSM Demo
-                  Company via text, call, or email, including automated messages.
+                  and consent to receive marketing communications from LendPro via text, call, or email, including automated messages.
                   To opt out, reply "STOP" to any text. Message and data rates
                   may apply.
                 </div>

@@ -49,14 +49,20 @@ export default function OnlineFormsPage() {
   const forms = [
     {
       title: "Uniform Residential Loan Application",
+      description:
+        "This standard application collects information about your income, employment, assets, debts and the property you intend to finance. Complete it with guidance from your mortgage professional and submit sensitive information through an approved secure channel.",
       icon: FileText,
     },
     {
       title: "Uniform Residential Loan Application — Unmarried Addendum",
+      description:
+        "This supplemental form may be requested in certain circumstances to clarify information relevant to an unmarried borrower’s application and property rights. Your loan officer can explain whether it applies to your situation.",
       icon: File,
     },
     {
       title: "Uniform Residential Loan Application — Additional Borrower",
+      description:
+        "This form gathers information about an additional applicant who will be included in the mortgage application. Each borrower may need to provide separate financial and employment details to support the review.",
       icon: File,
     },
   ];
@@ -127,15 +133,20 @@ export default function OnlineFormsPage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.3, delay: 0.25 + idx * 0.1 }}
                     whileHover={{ x: 4 }}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAFB] border border-gray-100 hover:border-[#1D87A1]/30 transition-all"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-[#F8FAFB] border border-gray-100 hover:border-[#1D87A1]/30 transition-all"
                   >
-                    <div className="flex items-center gap-3">
-                      <form.icon size={20} className="text-[#1D87A1]" />
-                      <span className="text-sm text-gray-700 font-medium">
-                        {form.title}
-                      </span>
+                    <div className="flex items-start gap-3 min-w-0">
+                      <form.icon size={20} className="text-[#1D87A1] flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-sm text-gray-700 font-medium">
+                          {form.title}
+                        </span>
+                        <p className="text-xs text-gray-500 leading-relaxed mt-1">
+                          {form.description}
+                        </p>
+                      </div>
                     </div>
-                    <button className="flex items-center gap-2 px-4 py-1.5 text-xs font-medium text-[#1D87A1] hover:bg-[#1D87A1]/10 rounded-lg transition-colors">
+                    <button className="flex-shrink-0 self-end sm:self-center flex items-center gap-2 px-4 py-1.5 text-xs font-medium text-[#1D87A1] hover:bg-[#1D87A1]/10 rounded-lg transition-colors">
                       <Download size={14} />
                       Download PDF
                     </button>
@@ -305,8 +316,7 @@ export default function OnlineFormsPage() {
                 <div className="text-xs text-gray-400 leading-relaxed border-t border-gray-200 pt-4 mt-2">
                   By providing your phone number and/or email and clicking
                   "Submit" you agree to our terms of Service and Privacy Policy
-                  and consent to receive marketing communications from LHSD Demo
-                  Company via text, call, or email, including automated messages.
+                  and consent to receive marketing communications from LendPro via text, call, or email, including automated messages.
                   To opt out, reply "STOP" to any text. Message and data rates
                   may apply.
                 </div>

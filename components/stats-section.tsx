@@ -8,6 +8,9 @@ import { useRef } from "react";
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
+  // CLIENT CONFIRMATION REQUIRED before launch: funding volume, satisfaction
+  // rate and approval-time figures below have not been verified. Replace with
+  // documented figures or remove — do not publish unsupported claims.
   const stats = [
     {
       value: "$150 M",

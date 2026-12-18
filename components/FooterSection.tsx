@@ -164,7 +164,7 @@ export function FooterSection() {
               whileTap={{ scale: 0.95 }}
             >
               <Link
-                href="#"
+                href="/mortgage-Calculators"
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1D87A1] backdrop-blur-sm hover:bg-[#1D87A1]/20 border border-[#1D87A1]/20 rounded-xl text-sm font-medium text-white hover:text-[#1D87A1] transition-all duration-300 group"
               >
                 See All Mortgage Calculators

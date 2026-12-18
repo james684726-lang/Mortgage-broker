@@ -178,8 +178,7 @@ export default function ContactPage() {
                 <div className="text-xs text-gray-400 leading-relaxed border-t border-gray-100 pt-4 mt-2">
                   By providing your phone number and/or email and clicking
                   "Submit" you agree to our terms of Service and Privacy Policy
-                  and consent to receive marketing communications from LHP Demo
-                  Company via text, call, or email, including automated messages.
+                  and consent to receive marketing communications from LendPro via text, call, or email, including automated messages.
                   To opt out, reply 'STOP' to any text. Message and data rates
                   may apply.
                 </div>

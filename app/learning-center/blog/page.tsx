@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { ExpandPanel } from "@/components/ExpandPanel";
 import Image from "next/image";
 import {
   Calendar,
@@ -17,6 +18,8 @@ const articles = [
     title: "Hazard Insurance vs Homeowners Insurance",
     excerpt:
       "Learn the difference between hazard insurance and homeowners insurance, what lenders require, what each policy covers, and how understanding both helps prevent closing day surprises.",
+    preview:
+      "Hazard coverage generally protects the structure against covered perils and is often part of a homeowners policy. Understand what your lender requires and whether separate flood or other coverage is needed.",
     date: "07/02/2024",
     category: "Insurance",
     image:
@@ -27,6 +30,8 @@ const articles = [
     title: "Medical Debt Doesn't Kill Approval",
     excerpt:
       "Medical debt doesn't have to derail your homeownership dreams. Learn how lenders view medical debt and what you can do to improve your approval chances.",
+    preview:
+      "Medical debt does not automatically disqualify a borrower. Its impact depends on credit reporting, the loan program and lender guidelines; discuss your circumstances before applying.",
     date: "07/02/2024",
     category: "Credit",
     image:
@@ -37,6 +42,8 @@ const articles = [
     title: "Active Duty. VA Benefit. Use It Now",
     excerpt:
       "VA Benefits are a powerful tool for active duty service members. Learn how to leverage your VA loan benefits for homeownership.",
+    preview:
+      "Eligible active-duty service members may be able to use VA-backed financing to purchase a home. Review service eligibility, entitlement, occupancy rules and potential funding fees.",
     date: "06/29/2024",
     category: "VA Loans",
     image:
@@ -47,6 +54,8 @@ const articles = [
     title: "Buying a Home Directly From the Seller? Read This First",
     excerpt:
       "Homebuying tips for FSBO (For Sale By Owner) transactions. Learn what to watch out for and how to protect yourself.",
+    preview:
+      "Buying directly from an owner can require extra coordination around contracts, disclosures and inspections. Consider qualified professional guidance and confirm financing and title requirements early.",
     date: "06/29/2024",
     category: "Homebuying",
     image:
@@ -57,6 +66,8 @@ const articles = [
     title: "Condos Reward the Prepared Buyer",
     excerpt:
       "Condos offer unique benefits for prepared buyers. Learn what to look for and how to navigate the condo buying process.",
+    preview:
+      "Condo financing may involve reviewing the association, insurance, reserves and project eligibility in addition to your personal qualifications. Ask about these requirements before committing to a property.",
     date: "06/29/2024",
     category: "Condos",
     image:
@@ -67,6 +78,8 @@ const articles = [
     title: "Mortgage Approval Documents: Know Before You Apply",
     excerpt:
       "Mortgage Approval checklist - know what documents you need before applying for a mortgage to streamline the process.",
+    preview:
+      "Gather income records, asset statements and identification before applying. Being organized can reduce delays and help your loan team address questions early.",
     date: "06/29/2024",
     category: "Documentation",
     image:
@@ -77,6 +90,8 @@ const articles = [
     title: "The Wealth Ladder",
     excerpt:
       "Homeownership builds wealth through equity, appreciation, and tax benefits. Learn how your home can be a wealth-building tool.",
+    preview:
+      "Homeownership can build equity through principal repayment and possible appreciation. It also involves maintenance, transaction costs and market risk, so evaluate the full financial picture.",
     date: "06/29/2024",
     category: "Wealth",
     image:
@@ -87,6 +102,8 @@ const articles = [
     title: "What If Rates Drop After You Lock?",
     excerpt:
       "What to do if rates drop after you locked your rate? Learn about rate lock float-down options and how to take advantage of lower rates.",
+    preview:
+      "Some lenders offer a float-down option that may allow a lower rate under specified conditions. Ask about eligibility, fees and deadlines before changing a locked rate.",
     date: "06/29/2024",
     category: "Interest Rates",
     image:
@@ -97,6 +114,8 @@ const articles = [
     title: "Mortgage Insurance Has More Than One Face",
     excerpt:
       "Mortgage Insurance has varieties including PMI, MIP, and VA funding fees. Learn the differences and what to expect.",
+    preview:
+      "Conventional PMI and FHA mortgage insurance work differently, while VA loans may have a funding fee rather than monthly mortgage insurance. Compare upfront and ongoing costs across eligible loan options.",
     date: "06/29/2024",
     category: "Insurance",
     image:
@@ -106,6 +125,7 @@ const articles = [
 
 export default function RecentArticlesPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [openId, setOpenId] = useState<number | null>(null);
   const totalPages = 17;
 
   const getPageNumbers = () => {
@@ -183,7 +203,7 @@ export default function RecentArticlesPage() {
                   },
                 },
               }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
             >
               {articles.map((article) => (
                 <motion.div
@@ -218,20 +238,38 @@ export default function RecentArticlesPage() {
                     <h3 className="text-sm font-bold text-[#1D87A1] group-hover:text-[#2D89A1] transition-colors leading-tight line-clamp-2 min-h-[40px]">
                       {article.title}
                     </h3>
-                    <p className="text-xs text-gray-500 leading-relaxed mt-1.5 flex-1 line-clamp-3">
+                    <p className="text-xs text-gray-500 leading-relaxed mt-1.5 flex-1 line-clamp-3 min-h-[58px]">
                       {article.excerpt}
                     </p>
+
+                    <ExpandPanel open={openId === article.id} id={`article-${article.id}-preview`}>
+                      <p className="text-xs text-gray-600 leading-relaxed mt-3 p-3 rounded-xl bg-[#F8FAFB] border border-gray-100">
+                        {article.preview}
+                      </p>
+                    </ExpandPanel>
 
                     <div className="flex items-center gap-2 text-xs text-gray-400 mt-3 pt-3 border-t border-gray-100">
                       <Calendar size={12} />
                       <span>Published on {article.date}</span>
                     </div>
 
-                    <button className="mt-3 text-xs font-medium text-[#1D87A1] hover:text-[#2D89A1] transition-colors inline-flex items-center gap-1 group/btn self-start">
-                      Read More
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenId(openId === article.id ? null : article.id)
+                      }
+                      aria-expanded={openId === article.id}
+                      aria-controls={`article-${article.id}-preview`}
+                      className="mt-3 text-xs font-medium text-[#1D87A1] hover:text-[#2D89A1] transition-colors inline-flex items-center gap-1 group/btn self-start"
+                    >
+                      {openId === article.id ? "Show Less" : "Read More"}
                       <ArrowRight
                         size={12}
-                        className="group-hover/btn:translate-x-1 transition-transform"
+                        className={`transition-transform ${
+                          openId === article.id
+                            ? "-rotate-90"
+                            : "group-hover/btn:translate-x-1"
+                        }`}
                       />
                     </button>
                   </div>

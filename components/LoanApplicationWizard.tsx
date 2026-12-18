@@ -794,7 +794,7 @@ const StepPersonalInfo = ({ data, onChange }: any) => (
       <p className="text-xs text-gray-400 mt-2">
         By providing your phone number and/or email and clicking "Submit" you
         agree to our Terms of Service and Privacy Policy and consent to receive
-        marketing communications from LHPDemoCompany via text, call, or email,
+        marketing communications from LendPro via text, call, or email,
         including automated messages. To opt out, reply STOP to any text.
         Message and data rates may apply.
       </p>

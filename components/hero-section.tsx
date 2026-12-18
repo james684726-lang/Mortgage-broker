@@ -57,9 +57,12 @@ const FloatingCube = () => {
 
 export function HeroSection() {
   const steps = [
-    { icon: User, text: "Tell Us About Yourself", href:"/about/contact" },
-    { icon: FileText, text: "Get a Quick Quote", href:"/about/testimonials" },
-    { icon: CheckCircle, text: "Apply Today", href:"/about/contact" },
+    // "About Us" landing: no standalone About page exists yet, so this points to
+    // /about, which redirects to the existing About Us > Contact page
+    // (see next.config.mjs). Pending client confirmation.
+    { icon: User, text: "Tell Us About Yourself", href: "/about" },
+    { icon: FileText, text: "Get a Quick Quote", href: "/buy-a-home" },
+    { icon: CheckCircle, text: "Apply Today", href: "/buy-a-home" },
   ];
 
   const [rotate, setRotate] = useState({ x: 0, y: 0 });
@@ -145,16 +148,21 @@ export function HeroSection() {
                   visible: { opacity: 1, y: 0 },
                 }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
-                className="flex flex-col items-center p-6 bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 shadow-xl hover:bg-white/20 transition-all duration-300 hover:scale-105 hover:shadow-2xl"
+                className="flex bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 shadow-xl hover:bg-white/20 transition-all duration-300 hover:scale-105 hover:shadow-2xl"
               >
-                <step.icon
-                  size={40}
-                  className="text-white mb-3 drop-shadow-lg"
-                  strokeWidth={1.5}
-                />
-                <span className="text-lg font-medium text-white/95">
-                  {step.text}
-                </span>
+                <Link
+                  href={step.href}
+                  className="flex flex-col items-center justify-center w-full p-6 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  <step.icon
+                    size={40}
+                    className="text-white mb-3 drop-shadow-lg"
+                    strokeWidth={1.5}
+                  />
+                  <span className="text-lg font-medium text-white/95">
+                    {step.text}
+                  </span>
+                </Link>
               </motion.div>
             ))}
           </motion.div>
