@@ -55,3 +55,65 @@ None of the guide's proposed copy was skipped. Nothing was invented: no testimon
   - 12/12 FAQ answers, FAQ search, blog previews, form descriptions, company-name and opt-out fixes, and the Mortgage Basics CONTACT US route.
   - No JavaScript errors, and no horizontal overflow at 390 px mobile on 7 pages.
 - Forms were not submitted with fake customer data.
+
+---
+
+# Round 2 – Final fixes and quality review (Dec 18, 2026)
+
+Decisions confirmed with the requester:
+- "Tell Us About Yourself": keep `/about` redirecting to About Us > Contact until About content is approved.
+- Contact details: hide all unapproved values until the client supplies them.
+
+## Issues found and fixed
+| # | Issue | Fix | Files |
+|---|---|---|---|
+| 1 | Review Us page rendered the homepage hero ("Home Loans Simplified") | The page imported and rendered `<HeroSection />`; it has been removed. The heading, form, rating, upload and styling are kept. | `app/about/review-us/page.tsx` |
+| 2 | Inconsistent or placeholder contact details: header (888) 377-1265; footer +1 (800) 555-1234, support@lendpro.com, 123 Main Street; Contact page demo email and Anaheim address | New single source `lib/company.ts`. Header bar, footer and Contact page read from it. Unapproved values are `null` and hidden; the header shows "Contact Us" and the footer shows "Send us a message", both linking to the Contact page. | `lib/company.ts` (new), `components/StatusBar.tsx`, `components/footer.tsx`, `app/about/contact/page.tsx` |
+| 3 | Every form showed a fake "Thank you" after a timer without sending anything (Contact, Review Us, both Quick Quote forms) | New `lib/forms.ts` posts to an endpoint set by an environment variable. Success shows only on a 2xx response. An error shows on failure and the entered data is kept. If no endpoint is set, the form says the information has not been sent. | `lib/forms.ts`, `components/FormStatus.tsx` (new), contact, review-us, loan-process, online pages |
+| 4 | Review Us consent claimed a phone number was provided and gave text/call marketing consent, but the form collects no phone | Consent now refers only to the email: "By providing your email and clicking Submit you agree to our Terms of Service and Privacy Policy. Your email address is used only to verify your review…" | `app/about/review-us/page.tsx` |
+| 5 | Review Us accepted a submission with no rating, and the upload accepted any file | A rating is now required, with an inline message. The upload accepts only images up to 5 MB, with an inline message otherwise. | `app/about/review-us/page.tsx` |
+| 6 | No calculator card opened a calculator | The Mortgage Calculator card now opens the working payment calculator on the homepage (`/#mortgage-calculator`). The other 9 cards keep their descriptions; the arrow icon now appears only on the card that opens something. | `app/mortgage-Calculators/page.tsx`, `components/ghrap.tsx` (added section id only) |
+| 7 | "Apply Now" (Forms & Documents page) went to Contact | Now goes to `/buy-a-home` (application flow). | `app/learning-center/forms/page.tsx` |
+| 8 | Footer "Refinance" went to `/refinance` (an orphan page showing the homepage hero), while the header used `/buy-a-home` | The footer now matches the header (`/buy-a-home`). | `components/footer.tsx` |
+
+## Tested successfully
+- Production build passed. TypeScript shows only the same 9 pre-existing errors in untouched files.
+- Browser tests without endpoints configured: 123/124 passed. The one failure is the pre-existing `/download` link below.
+  - No placeholder contact or demo text on any page, and header and footer are present on every page.
+  - No broken local images and no JavaScript errors.
+  - Homepage CTAs, the header-bar link, and the mobile menu.
+  - Review Us: hero removed; validation for empty fields, rating and file type.
+  - Contact: required fields and email format.
+  - All 4 Loan Process steps; 4 anchor links; return to top; Quick Quote required selects.
+  - 10 calculator cards, the Buy vs Rent text and the disclaimer; the Mortgage Calculator card opens the homepage calculator, which recalculates when inputs change.
+  - 8 Learn More panels; no hard-coded loan limit.
+  - FAQ: all 12 questions open on desktop, the accordion works on mobile, and search filters correctly (including the no-results message).
+  - No horizontal overflow at 390 px on 12 pages.
+- Test build with endpoints configured: 7/7 passed. Contact and Review (including photo and rating) reach the endpoint and show success only after a 200 response. A 500 response shows an error, not success, and keeps the user's data.
+- Mortgage Basics, the Purchase/Refinance/Find a Loan Officer tiles, and Testimonials are byte-identical to the originals. Blog content was not changed.
+
+## Remaining issues (not fixed – need client input)
+1. **Form destinations are not configured.** Set these in Vercel → Project → Settings → Environment Variables, then redeploy:
+   - `NEXT_PUBLIC_CONTACT_FORM_ENDPOINT`
+   - `NEXT_PUBLIC_REVIEW_FORM_ENDPOINT`
+   - `NEXT_PUBLIC_QUOTE_FORM_ENDPOINT`
+   
+   Each must accept a multipart POST, such as the client's CRM webhook or a form service. Until they are set, the forms honestly say nothing was sent.
+2. **Buy a Home wizard** (`/buy-a-home`) also shows "Thank you!" at the last step without sending data anywhere. It was left unchanged because the Buy a Home flow was excluded; it needs a confirmed destination.
+3. **Online Forms PDFs:** the 3 "Download PDF" buttons have no files behind them (0 PDF links, no PDFs in the project). Current, applicable PDFs are needed.
+4. **Calculators:** 9 of the 10 calculators do not exist in the code. Only the mortgage payment calculator works.
+5. **"Download the App"** on the homepage links to `/download`, which returns 404. It references the "Loanzify" app; an app URL is needed.
+6. **Placeholder `#` links:**
+   - Footer Privacy Policy, Terms of Service and Disclaimer appear on every page, and no such pages exist. The consent text refers to these policies.
+   - The 16 Learn More links on Mortgage Basics are left unchanged as instructed.
+   - The social icons link to `/`.
+7. **Branding:** the logo reads "Mortgage Broker (MB)" while the site name and copyright say "LendPro". Confirm the brand.
+8. **Orphan pages** (`/refinance`, `/ww`, `/get-started`, `/learning-center/forms`) are not in navigation and still render the homepage hero. Keep or remove them?
+9. Header and homepage-hero "Get Started" buttons go to the Contact page. Confirm whether they should go to `/buy-a-home`.
+10. Unverified homepage stats ($150 M, 97%, 10-DAY) and unconfirmed loan programs (including USDA in the quote form) are still pending from round 1.
+
+## Information required from the client
+- Approved company **phone number**, **email address** and **business address** (enter them in `lib/company.ts`).
+- Form submission destination(s) for Contact, Review Us, Quick Quote and the Buy a Home application.
+- Privacy Policy and Terms of Service pages or URLs, and compliance review of the consent wording.
+- Current PDF forms, the app download link, About Us content, and confirmation of the brand name.

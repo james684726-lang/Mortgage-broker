@@ -24,7 +24,7 @@ export default function MortgageDashboard() {
   }, [price]);
 
   return (
-    <section className="w-full bg-white py-12 md:py-16">
+    <section id="mortgage-calculator" className="w-full bg-white py-12 md:py-16 scroll-mt-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div

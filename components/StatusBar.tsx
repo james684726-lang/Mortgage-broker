@@ -1,7 +1,12 @@
 // StatusBar.jsx
 import { MoveRight } from "lucide-react"; // or any icon library
+import Link from "next/link";
+import { company } from "@/lib/company";
 
 const StatusBar = () => {
+  // Phone comes from lib/company.ts; until an approved number is set,
+  // the bar points visitors to the Contact page instead.
+  const contactLabel = company.phone ?? "Contact Us";
   return (
     <>
       <style>{`
@@ -42,17 +47,21 @@ const StatusBar = () => {
       `}</style>
 
       <div className="relative w-full overflow-hidden bg-gradient-to-r from-[#1D87A1]  via-[#30ACBF] to-[#2D89A1] shadow-lg h-12 flex items-center pulse-bar">
-        <div className="inline-block whitespace-nowrap custom-marquee text-white font-bold text-md tracking-wider drop-shadow-lg glow-text">
+        <Link
+          href="/about/contact"
+          aria-label={`Locate a Loan Officer: ${contactLabel}`}
+          className="inline-block whitespace-nowrap custom-marquee text-white font-bold text-md tracking-wider drop-shadow-lg glow-text"
+        >
           <span>
-            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> (888) 377-1265
+            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> {contactLabel}
             &nbsp;&nbsp;•&nbsp;&nbsp;
-            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> (888) 377-1265
+            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> {contactLabel}
             &nbsp;&nbsp;•&nbsp;&nbsp;
-            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> (888) 377-1265
+            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> {contactLabel}
             &nbsp;&nbsp;•&nbsp;&nbsp;
-            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> (888) 377-1265
+            Locate a Loan Officer <MoveRight className="inline-block mx-4" /> {contactLabel}
           </span>
-        </div>
+        </Link>
         <div className="absolute inset-0 pointer-events-none custom-shimmer" />
 
         <div className="absolute inset-0 pointer-events-none overflow-hidden">

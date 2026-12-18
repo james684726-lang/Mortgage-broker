@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import {
   Calculator,
   RefreshCw,
@@ -16,9 +17,20 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-const calculators = [
+type CalculatorCard = {
+  title: string;
+  description: string;
+  details: string;
+  icon: React.ElementType;
+  href?: string;
+};
+
+const calculators: CalculatorCard[] = [
   {
     title: "Mortgage Calculator",
+    // Opens the working payment calculator on the homepage. The other nine
+    // calculators do not exist in the project yet (pending client decision).
+    href: "/#mortgage-calculator",
     details:
       "Estimate your monthly mortgage payment using the home price, down payment, interest rate and loan term. Include estimated property taxes, homeowners insurance and mortgage insurance where applicable for a more complete picture. Adjust the inputs to explore how different financing options affect your monthly budget.",
     description: "Calculate your monthly payments",
@@ -89,6 +101,34 @@ const calculators = [
   },
 ];
 
+function CalculatorCardContent({ calc }: { calc: CalculatorCard }) {
+  return (
+    <div className="flex items-start gap-4">
+      <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-[#1D87A1]/10 flex items-center justify-center text-[#1D87A1] group-hover:bg-[#1D87A1] group-hover:text-white transition-colors duration-300">
+        <calc.icon size={20} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="text-sm font-semibold text-[#1D87A1] group-hover:text-[#2D89A1] transition-colors">
+          {calc.title}
+        </h3>
+        <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+          {calc.description}
+        </p>
+        <p className="text-xs text-gray-600 mt-2 pt-2 border-t border-gray-100 leading-relaxed">
+          {calc.details}
+        </p>
+      </div>
+      {/* Arrow only on cards that open a calculator */}
+      {calc.href && (
+        <ArrowRight
+          size={16}
+          className="flex-shrink-0 text-gray-300 group-hover:text-[#1D87A1] group-hover:translate-x-1 transition-all"
+        />
+      )}
+    </div>
+  );
+}
+
 export default function MortgagePage() {
   return (
     <section className="w-full bg-gradient-to-r from-[#1D87A1] via-[#30ACBF] to-[#2D89A1] py-12 md:py-16">
@@ -141,30 +181,15 @@ export default function MortgagePage() {
                   whileHover={{ scale: 1.02, y: -4 }}
                   className="group"
                 >
-                  <div
-                    className="block h-full p-5 rounded-2xl border border-gray-200 hover:border-[#1D87A1]/30 hover:shadow-lg transition-all duration-300 bg-white"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-[#1D87A1]/10 flex items-center justify-center text-[#1D87A1] group-hover:bg-[#1D87A1] group-hover:text-white transition-colors duration-300">
-                        <calc.icon size={20} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-semibold text-[#1D87A1] group-hover:text-[#2D89A1] transition-colors">
-                          {calc.title}
-                        </h3>
-                        <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-                          {calc.description}
-                        </p>
-                        <p className="text-xs text-gray-600 mt-2 pt-2 border-t border-gray-100 leading-relaxed">
-                          {calc.details}
-                        </p>
-                      </div>
-                      <ArrowRight
-                        size={16}
-                        className="flex-shrink-0 text-gray-300 group-hover:text-[#1D87A1] group-hover:translate-x-1 transition-all"
-                      />
+                  {calc.href ? (
+                    <Link href={calc.href} className="block h-full p-5 rounded-2xl border border-gray-200 hover:border-[#1D87A1]/30 hover:shadow-lg transition-all duration-300 bg-white">
+                      <CalculatorCardContent calc={calc} />
+                    </Link>
+                  ) : (
+                    <div className="block h-full p-5 rounded-2xl border border-gray-200 hover:border-[#1D87A1]/30 hover:shadow-lg transition-all duration-300 bg-white">
+                      <CalculatorCardContent calc={calc} />
                     </div>
-                  </div>
+                  )}
                 </motion.div>
               ))}
             </motion.div>

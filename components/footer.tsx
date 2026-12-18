@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
 import Image from "next/image";
 import Social from "./social";
+import { company, phoneHref, hasContactDetails } from "@/lib/company";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -46,7 +47,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/refinance"
+                  href="/buy-a-home"
                   className="text-white  hover:text-primary transition-colors text-sm"
                 >
                   Refinance
@@ -113,38 +114,57 @@ export function Footer() {
           {/* Contact */}
           <div>
             <h3 className="font-bold text-white mb-4">Contact</h3>
+            {/* Details come from lib/company.ts; unapproved values stay hidden. */}
             <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <Phone size={16} className="text-primary flex-shrink-0 mt-1" />
-                <a
-                  href="tel:+18005551234"
-                  className="text-white hover:text-primary transition-colors text-sm"
-                >
-                  +1 (800) 555-1234
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <Mail size={16} className="text-primary flex-shrink-0 mt-1" />
-                <a
-                  href="mailto:support@lendpro.com"
-                  className="text-white hover:text-primary transition-colors text-sm"
-                >
-                  support@lendpro.com
-                </a>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin size={16} className="text-primary flex-shrink-0 mt-1" />
-                <span className="text-white text-sm">
-                  123 Main Street, City, State 12345
-                </span>
-              </li>
+              {company.phone && (
+                <li className="flex items-start gap-3">
+                  <Phone size={16} className="text-primary flex-shrink-0 mt-1" />
+                  <a
+                    href={phoneHref(company.phone)}
+                    className="text-white hover:text-primary transition-colors text-sm"
+                  >
+                    {company.phone}
+                  </a>
+                </li>
+              )}
+              {company.email && (
+                <li className="flex items-start gap-3">
+                  <Mail size={16} className="text-primary flex-shrink-0 mt-1" />
+                  <a
+                    href={`mailto:${company.email}`}
+                    className="text-white hover:text-primary transition-colors text-sm"
+                  >
+                    {company.email}
+                  </a>
+                </li>
+              )}
+              {company.address && (
+                <li className="flex items-start gap-3">
+                  <MapPin size={16} className="text-primary flex-shrink-0 mt-1" />
+                  <span className="text-white text-sm">
+                    {company.address.line1}
+                    {company.address.line2 ? `, ${company.address.line2}` : ""}
+                  </span>
+                </li>
+              )}
+              {!hasContactDetails && (
+                <li className="flex items-start gap-3">
+                  <Mail size={16} className="text-primary flex-shrink-0 mt-1" />
+                  <Link
+                    href="/about/contact"
+                    className="text-white hover:text-primary transition-colors text-sm"
+                  >
+                    Send us a message
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
         <div className="border-t border-white pt-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-white">
-            <p>&copy; {currentYear} LendPro. All rights reserved.</p>
+            <p>&copy; {currentYear} {company.name}. All rights reserved.</p>
             <div className="flex gap-6 md:justify-end">
               <Link href="#" className="hover:text-primary transition-colors">
                 Privacy Policy

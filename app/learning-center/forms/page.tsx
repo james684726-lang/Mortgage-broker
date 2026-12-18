@@ -116,7 +116,7 @@ export default function FormsPage() {
           title="Ready to Get Started?"
           subtitle="Begin your application and let us guide you through the process."
           ctaText="Apply Now"
-          ctaHref="/about/contact"
+          ctaHref="/buy-a-home"
         />
       </main>
     </>

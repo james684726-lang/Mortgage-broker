@@ -7,9 +7,10 @@ import {
   Phone,
   Mail,
   Send,
-  CheckCircle,
-  AlertCircle,
 } from "lucide-react";
+import { company, phoneHref, hasContactDetails } from "@/lib/company";
+import { submitForm, type SubmitResult } from "@/lib/forms";
+import { FormStatus } from "@/components/FormStatus";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -19,7 +20,7 @@ export default function ContactPage() {
     phone: "",
     comments: "",
   });
-  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<SubmitResult | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (
@@ -28,15 +29,18 @@ export default function ContactPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 5000);
-    }, 1500);
+    setResult(null);
+    // Sends only to the configured endpoint (see lib/forms.ts). A success
+    // message is shown only if the endpoint accepts the submission.
+    const res = await submitForm("contact", formData);
+    setLoading(false);
+    setResult(res);
+    if (res.status === "sent") {
+      setFormData({ firstName: "", lastName: "", email: "", phone: "", comments: "" });
+    }
   };
 
   return (
@@ -60,29 +64,51 @@ export default function ContactPage() {
             >
               <h2 className="text-2xl sm:text-3xl font-bold mb-6">Contact Us</h2>
 
+              {/* Details come from lib/company.ts; unapproved values stay hidden. */}
               <div className="space-y-5">
-                <div className="flex items-start gap-3">
-                  <MapPin size={20} className="mt-1 flex-shrink-0 text-white/70" />
-                  <div>
+                {company.address && (
+                  <div className="flex items-start gap-3">
+                    <MapPin size={20} className="mt-1 flex-shrink-0 text-white/70" />
+                    <div>
+                      <p className="text-sm leading-relaxed text-white/90">
+                        {company.address.line1}
+                        {company.address.line2 && (
+                          <>
+                            <br />
+                            {company.address.line2}
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {company.phone && (
+                  <div className="flex items-center gap-3">
+                    <Phone size={20} className="flex-shrink-0 text-white/70" />
+                    <a href={phoneHref(company.phone)} className="text-sm text-white/90 hover:underline">
+                      Phone: {company.phone}
+                    </a>
+                  </div>
+                )}
+
+                {company.email && (
+                  <div className="flex items-center gap-3">
+                    <Mail size={20} className="flex-shrink-0 text-white/70" />
+                    <a href={`mailto:${company.email}`} className="text-sm text-white/90 break-all hover:underline">
+                      {company.email}
+                    </a>
+                  </div>
+                )}
+
+                {!hasContactDetails && (
+                  <div className="flex items-start gap-3">
+                    <Send size={20} className="mt-0.5 flex-shrink-0 text-white/70" />
                     <p className="text-sm leading-relaxed text-white/90">
-                      1240 N. Lakeview #280
-                      <br />
-                      Anaheim, CA 92807
+                      Use the form to send us a message.
                     </p>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Phone size={20} className="flex-shrink-0 text-white/70" />
-                  <p className="text-sm text-white/90">Phone: (888) 377-1265</p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Mail size={20} className="flex-shrink-0 text-white/70" />
-                  <p className="text-sm text-white/90 break-all">
-                    demo+lhp3@lenderhomepage.com
-                  </p>
-                </div>
+                )}
               </div>
 
               {/* Decorative line */}
@@ -178,7 +204,7 @@ export default function ContactPage() {
                 <div className="text-xs text-gray-400 leading-relaxed border-t border-gray-100 pt-4 mt-2">
                   By providing your phone number and/or email and clicking
                   "Submit" you agree to our terms of Service and Privacy Policy
-                  and consent to receive marketing communications from LendPro via text, call, or email, including automated messages.
+                  and consent to receive marketing communications from {company.name} via text, call, or email, including automated messages.
                   To opt out, reply 'STOP' to any text. Message and data rates
                   may apply.
                 </div>
@@ -204,17 +230,12 @@ export default function ContactPage() {
                   )}
                 </motion.button>
 
-                {/* Success Message */}
-                {submitted && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-3 bg-green-100 text-green-700 rounded-xl flex items-center gap-2 text-sm"
-                  >
-                    <CheckCircle size={18} />
-                    Thank you! Your message has been sent successfully.
-                  </motion.div>
-                )}
+                {/* Result message (success only when actually sent) */}
+                <FormStatus
+                  result={result}
+                  successText="Thank you! Your message has been sent successfully."
+                  showContactLink={false}
+                />
               </form>
             </motion.div>
           </div>

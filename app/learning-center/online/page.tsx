@@ -15,6 +15,9 @@ import {
   ArrowRight,
   File,
 } from "lucide-react";
+import { company } from "@/lib/company";
+import { submitForm, type SubmitResult } from "@/lib/forms";
+import { FormStatus } from "@/components/FormStatus";
 
 export default function OnlineFormsPage() {
   const [formData, setFormData] = useState({
@@ -27,7 +30,7 @@ export default function OnlineFormsPage() {
     loanType: "",
     creditScore: "",
   });
-  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<SubmitResult | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (
@@ -36,14 +39,27 @@ export default function OnlineFormsPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 5000);
-    }, 1500);
+    setResult(null);
+    // Sends only to the configured endpoint (see lib/forms.ts). A success
+    // message is shown only if the endpoint accepts the submission.
+    const res = await submitForm("quote", formData);
+    setLoading(false);
+    setResult(res);
+    if (res.status === "sent") {
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        loanAmount: "",
+        propertyValue: "",
+        loanType: "",
+        creditScore: "",
+      });
+    }
   };
 
   const forms = [
@@ -316,7 +332,7 @@ export default function OnlineFormsPage() {
                 <div className="text-xs text-gray-400 leading-relaxed border-t border-gray-200 pt-4 mt-2">
                   By providing your phone number and/or email and clicking
                   "Submit" you agree to our terms of Service and Privacy Policy
-                  and consent to receive marketing communications from LendPro via text, call, or email, including automated messages.
+                  and consent to receive marketing communications from {company.name} via text, call, or email, including automated messages.
                   To opt out, reply "STOP" to any text. Message and data rates
                   may apply.
                 </div>
@@ -339,17 +355,11 @@ export default function OnlineFormsPage() {
                   )}
                 </motion.button>
 
-                {/* Success Message */}
-                {submitted && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-3 bg-green-100 text-green-700 rounded-xl flex items-center gap-2 text-sm"
-                  >
-                    <CheckCircle size={18} />
-                    Thank you! Your request has been submitted successfully.
-                  </motion.div>
-                )}
+                {/* Result message (success only when actually sent) */}
+                <FormStatus
+                  result={result}
+                  successText="Thank you! Your request has been submitted successfully."
+                />
               </form>
             </motion.div>
           </div>
