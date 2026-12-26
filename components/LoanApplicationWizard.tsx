@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
+import { submitForm, type SubmitResult } from "@/lib/forms";
+import { FormStatus } from "@/components/FormStatus";
 import {
   // Step 0: Loan Type
   PurchaseIcon,
@@ -921,6 +923,9 @@ export function LoanApplicationWizard() {
     phone: "",
   });
 
+  const [result, setResult] = useState<SubmitResult | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
   const autoAdvancedRef = useRef<number>(-1);
   const isLastStep = currentStep === steps.length;
   const step = steps[currentStep] || null;
@@ -964,7 +969,7 @@ export function LoanApplicationWizard() {
         return (
           answers.firstName !== "" &&
           answers.lastName !== "" &&
-          answers.email !== "" &&
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answers.email) &&
           answers.phone !== ""
         );
       default:
@@ -972,7 +977,20 @@ export function LoanApplicationWizard() {
     }
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
+    if (step?.id === "personal") {
+      if (!isStepValid() || submitting) return;
+      // "Thank you" is shown only if the endpoint accepts the request.
+      setSubmitting(true);
+      setResult(null);
+      const data = Object.fromEntries(
+        Object.entries(answers).map(([k, v]) => [k, String(v)])
+      );
+      const res = await submitForm("quote", { source: "buy-a-home", ...data });
+      setSubmitting(false);
+      setResult(res);
+      if (res.status !== "sent") return;
+    }
     if (isStepValid() && currentStep < steps.length) {
       setCurrentStep(currentStep + 1);
       autoAdvancedRef.current = -1;
@@ -1156,7 +1174,12 @@ export function LoanApplicationWizard() {
                 transition={{ duration: 0.3 }}
                 className="flex-1 flex flex-col justify-between"
               >
-                <div className="flex-1">{renderStep()}</div>
+                <div className="flex-1">
+                  {renderStep()}
+                  {step?.id === "personal" && (
+                    <FormStatus result={result} successText="" className="mt-4" />
+                  )}
+                </div>
                 {!isLastStep && (
                   <div className="flex justify-between items-center mt-8 pt-4 border-t border-gray-100">
                     <button
@@ -1174,7 +1197,7 @@ export function LoanApplicationWizard() {
                     {!isAutoAdvance && (
                       <button
                         onClick={handleContinue}
-                        disabled={!valid}
+                        disabled={!valid || submitting}
                         className={`flex items-center gap-2 px-8 py-2.5 rounded-full font-medium transition-all shadow-md ${
                           valid
                             ? "bg-[#1D87A1] text-white hover:bg-[#2D89A1] hover:shadow-lg"
@@ -1182,7 +1205,7 @@ export function LoanApplicationWizard() {
                         }`}
                       >
                         {currentStep === steps.length - 1
-                          ? "Submit"
+                          ? submitting ? "Submitting..." : "Submit"
                           : "Continue"}
                         <ChevronRight size={18} />
                       </button>

@@ -123,10 +123,12 @@ const articles = [
   },
 ];
 
+const PAGE_SIZE = 9;
+
 export default function RecentArticlesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [openId, setOpenId] = useState<number | null>(null);
-  const totalPages = 17;
+  const totalPages = Math.max(1, Math.ceil(articles.length / PAGE_SIZE));
 
   const getPageNumbers = () => {
     const pages = [];
@@ -205,7 +207,9 @@ export default function RecentArticlesPage() {
               }}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
             >
-              {articles.map((article) => (
+              {articles
+                .slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+                .map((article) => (
                 <motion.div
                   key={article.id}
                   variants={{

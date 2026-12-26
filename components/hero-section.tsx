@@ -57,9 +57,6 @@ const FloatingCube = () => {
 
 export function HeroSection() {
   const steps = [
-    // "About Us" landing: no standalone About page exists yet, so this points to
-    // /about, which redirects to the existing About Us > Contact page
-    // (see next.config.mjs). Pending client confirmation.
     { icon: User, text: "Tell Us About Yourself", href: "/about" },
     { icon: FileText, text: "Get a Quick Quote", href: "/buy-a-home" },
     { icon: CheckCircle, text: "Apply Today", href: "/buy-a-home" },

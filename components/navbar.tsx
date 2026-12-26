@@ -33,6 +33,7 @@ const navItems: NavItem[] = [
   {
     label: "About Us",
     submenu: [
+      { label: "About LendPro", href: "/about" },
       { label: "Contact", href: "/about/contact" },
       { label: "Testimonials", href: "/about/testimonials" },
       { label: "Review Us", href: "/about/review-us" },
@@ -48,7 +49,7 @@ export function Navbar() {
   return (
     <>
       {/* Desktop Navbar */}
-      <nav className="hidden md:block bg-white border-b border-neutral-200 p-3">
+      <nav className="hidden lg:block bg-white border-b border-neutral-200 p-3">
         <div className="container-custom py-0">
           <div className="flex items-center  justify-center gap-20 h-16 ">
             <Link href="/" className="flex items-center gap-2 flex-shrink-0 ">
@@ -119,7 +120,7 @@ export function Navbar() {
       </nav>
 
       {/* Mobile Navbar */}
-      <nav className="md:hidden bg-white border-b border-neutral-200 h-20 sticky top-0 z-40">
+      <nav className="lg:hidden bg-white border-b border-neutral-200 h-20 sticky top-0 z-40">
         <div className="container-custom ">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2 flex-shrink-0">

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { CheckCircle, AlertCircle, Info } from "lucide-react";
 import Link from "next/link";
 import type { SubmitResult } from "@/lib/forms";
+import { company, phoneHref } from "@/lib/company";
 
 /**
  * Result message shown under a form. Uses the same box style as the
@@ -51,7 +52,17 @@ export function FormStatus({
         <Info size={18} className="flex-shrink-0 mt-0.5" />
         <span>
           Online submission is not available yet, so your information has not
-          been sent. Please try again later
+          been sent. Please{" "}
+          {company.phone ? (
+            <>
+              call{" "}
+              <a href={phoneHref(company.phone)} className="underline font-medium">
+                {company.phone}
+              </a>
+            </>
+          ) : (
+            "try again later"
+          )}
           {showContactLink ? (
             <>
               {" "}or visit our{" "}

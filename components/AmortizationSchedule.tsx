@@ -15,6 +15,7 @@ import {
   Filler,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
+import { amortize, estimatePayment, type LoanInput } from "@/lib/mortgage-math";
 
 ChartJS.register(
   CategoryScale,
@@ -29,14 +30,6 @@ ChartJS.register(
 );
 
 // --- Helpers ---
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
-
 const formatCurrencyFull = (value: number): string =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -45,141 +38,50 @@ const formatCurrencyFull = (value: number): string =>
     maximumFractionDigits: 2,
   }).format(value);
 
-// --- Amortization Generator ---
 interface AmortRow {
   date: string;
-  payment: number;
   principal: number;
   interest: number;
   taxesFees: number;
   balance: number;
 }
 
-interface LoanInfo {
-  totalLoanAmount: number;
-  propertyPrice: number;
-  downPayment: number;
-  loanType: string;
-  baseLoanAmount: number;
-  monthlyPayment: number;
-  totalInterest: number;
-  totalPayments: number;
-  payoffDate: string;
-}
-
-function generateSchedule({
-  price,
-  downPaymentPercent,
-  interestRate,
-  term,
-  loanType,
-  monthlyTax,
-  monthlyInsurance,
-}: {
-  price: number;
-  downPaymentPercent: number;
-  interestRate: number;
-  term: number;
-  loanType: string;
-  monthlyTax: number;
-  monthlyInsurance: number;
-}): { schedule: AmortRow[]; loanInfo: LoanInfo } {
-  const downPayment = price * (downPaymentPercent / 100);
-  const loanAmount = price - downPayment;
-  const monthlyRate = interestRate / 100 / 12;
-  const numPayments = term * 12;
-
-  let monthlyPI = 0;
-  if (monthlyRate === 0) {
-    monthlyPI = loanAmount / numPayments;
-  } else {
-    monthlyPI =
-      (loanAmount *
-        monthlyRate *
-        Math.pow(1 + monthlyRate, numPayments)) /
-      (Math.pow(1 + monthlyRate, numPayments) - 1);
-  }
-
-  const totalMonthly = monthlyPI + monthlyTax + monthlyInsurance;
-  const schedule: AmortRow[] = [];
-  let balance = loanAmount;
-  const startDate = new Date();
-  startDate.setFullYear(startDate.getFullYear(), 0, 1); // start from Jan
-
-  for (let i = 0; i < numPayments; i++) {
-    const interestPayment = balance * monthlyRate;
-    const principalPayment = Math.min(monthlyPI, balance);
-    balance -= principalPayment;
-
-    const date = new Date(startDate);
-    date.setMonth(date.getMonth() + i);
-
-    schedule.push({
-      date: date.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
-      payment: totalMonthly,
-      principal: principalPayment,
-      interest: interestPayment,
-      taxesFees: monthlyTax + monthlyInsurance,
-      balance: Math.max(0, balance),
-    });
-
-    if (balance <= 0) break;
-  }
-
-  const totalInterest = schedule.reduce((sum, r) => sum + r.interest, 0);
-  const totalPayments = schedule.reduce((sum, r) => sum + r.payment, 0);
-  const payoffDate = schedule.length > 0 ? schedule[schedule.length - 1].date : "";
-
-  return {
-    schedule,
-    loanInfo: {
-      totalLoanAmount: loanAmount,
-      propertyPrice: price,
-      downPayment,
-      loanType,
-      baseLoanAmount: loanAmount,
-      monthlyPayment: totalMonthly,
-      totalInterest,
-      totalPayments,
-      payoffDate,
-    },
-  };
-}
-
 // --- Main Component ---
-export default function AmortizationSchedule() {
-  // --- Inputs (can be linked to calculator) ---
-  const [price] = useState(350000);
-  const [downPaymentPercent] = useState(3);
-  const [interestRate] = useState(6.5);
-  const [term] = useState(30);
-  const [loanType] = useState("Conv");
-
+export default function AmortizationSchedule(input: LoanInput) {
+  const { price, downPaymentPercent, interestRate, term, loanType } = input;
   const [activeTab, setActiveTab] = useState("cost-breakdown");
-  const [schedule, setSchedule] = useState<AmortRow[]>([]);
-  const [loanInfo, setLoanInfo] = useState<LoanInfo | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  // --- Calculate ---
-  useEffect(() => {
-    setLoading(true);
-    setTimeout(() => {
-      const monthlyTax = (price * 0.012) / 12;
-      const monthlyInsurance = (price * 0.005) / 12;
-      const result = generateSchedule({
-        price,
-        downPaymentPercent,
-        interestRate,
-        term,
-        loanType,
-        monthlyTax,
-        monthlyInsurance,
-      });
-      setSchedule(result.schedule);
-      setLoanInfo(result.loanInfo);
-      setLoading(false);
-    }, 300);
-  }, [price, downPaymentPercent, interestRate, term, loanType]);
+  // Payment dates depend on today's date, so they are filled in on the client.
+  const [start, setStart] = useState<Date | null>(null);
+  useEffect(() => setStart(new Date()), []);
+
+  const { schedule, loanInfo } = useMemo(() => {
+    const est = estimatePayment({ price, downPaymentPercent, interestRate, term, loanType });
+    const taxesFees = est.monthlyTax + est.monthlyInsurance + est.pmi;
+    const schedule: AmortRow[] = amortize(est.loanAmount, interestRate, term * 12).map(
+      (row, i) => ({
+        ...row,
+        taxesFees,
+        // First payment falls next month.
+        date: start
+          ? new Date(start.getFullYear(), start.getMonth() + 1 + i, 1).toLocaleDateString(
+              "en-US",
+              { month: "short", year: "numeric" }
+            )
+          : "",
+      })
+    );
+    const totalInterest = schedule.reduce((sum, r) => sum + r.interest, 0);
+    return {
+      schedule,
+      loanInfo: {
+        monthlyPI: est.principalAndInterest,
+        totalInterest,
+        totalPayments: est.loanAmount + totalInterest,
+        payoffDate: schedule[schedule.length - 1]?.date || "—",
+      },
+    };
+  }, [price, downPaymentPercent, interestRate, term, loanType, start]);
 
   // --- Chart Data for Cost Breakdown (stacked area) ---
   const costChartData = useMemo(() => {
@@ -219,6 +121,7 @@ export default function AmortizationSchedule() {
         },
         {
           label: "Balance",
+          yAxisID: "balance",
           data: sampled.map((r) => r.balance),
           borderColor: "#FF6B6B",
           backgroundColor: "rgba(255,107,107,0)",
@@ -238,12 +141,11 @@ export default function AmortizationSchedule() {
     const step = Math.max(1, Math.floor(schedule.length / 60));
     const sampled = schedule.filter((_, i) => i % step === 0);
     const labels = sampled.map((r) => r.date);
-    const cumulativeInterest: number[] = [];
+    // Running total over every month, then sampled like the other lines.
     let cum = 0;
-    sampled.forEach((r) => {
-      cum += r.interest;
-      cumulativeInterest.push(cum);
-    });
+    const cumulativeInterest = schedule
+      .map((r) => (cum += r.interest))
+      .filter((_, i) => i % step === 0);
 
     return {
       labels,
@@ -275,14 +177,14 @@ export default function AmortizationSchedule() {
 
   const chartOptions = {
     responsive: true,
-    maintainAspectRatio: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         position: "bottom" as const,
         labels: {
           usePointStyle: true,
           padding: 15,
-          font: { size: 11, weight: "500" as const },
+          font: { size: 11, weight: 500 },
           color: "#4B5563",
         },
       },
@@ -317,16 +219,30 @@ export default function AmortizationSchedule() {
     },
   };
 
+  // Monthly amounts and the balance differ by ~100x, so the balance line gets
+  // its own axis on the right.
+  const costChartOptions = {
+    ...chartOptions,
+    scales: {
+      ...chartOptions.scales,
+      y: {
+        ...chartOptions.scales.y,
+        ticks: {
+          ...chartOptions.scales.y.ticks,
+          callback: (value: any) => "$" + Number(value).toLocaleString("en-US"),
+        },
+      },
+      balance: {
+        ...chartOptions.scales.y,
+        position: "right" as const,
+        min: 0,
+        grid: { drawOnChartArea: false },
+      },
+    },
+  };
+
   // --- Render Tabs ---
   const renderContent = () => {
-    if (loading) {
-      return (
-        <div className="flex justify-center py-20">
-          <div className="w-12 h-12 border-4 border-[#1D87A1]/20 border-t-[#1D87A1] rounded-full animate-spin" />
-        </div>
-      );
-    }
-
     switch (activeTab) {
       case "cost-breakdown":
         return (
@@ -350,7 +266,7 @@ export default function AmortizationSchedule() {
                 </div>
               </div>
               <div className="h-64 sm:h-72">
-                {costChartData && <Line data={costChartData} options={chartOptions} />}
+                {costChartData && <Line data={costChartData} options={costChartOptions} />}
               </div>
             </div>
 
@@ -359,25 +275,25 @@ export default function AmortizationSchedule() {
               <div className="bg-[#F8FAFB] rounded-xl p-3 text-center">
                 <p className="text-gray-400 text-[10px] uppercase tracking-wider">Monthly P&I</p>
                 <p className="text-[#1D87A1] font-bold text-base">
-                  {loanInfo ? formatCurrencyFull(loanInfo.monthlyPayment) : "$0.00"}
+                  {formatCurrencyFull(loanInfo.monthlyPI)}
                 </p>
               </div>
               <div className="bg-[#F8FAFB] rounded-xl p-3 text-center">
                 <p className="text-gray-400 text-[10px] uppercase tracking-wider">Total Interest</p>
                 <p className="text-[#1D87A1] font-bold text-base">
-                  {loanInfo ? formatCurrencyFull(loanInfo.totalInterest) : "$0.00"}
+                  {formatCurrencyFull(loanInfo.totalInterest)}
                 </p>
               </div>
               <div className="bg-[#F8FAFB] rounded-xl p-3 text-center">
                 <p className="text-gray-400 text-[10px] uppercase tracking-wider">Total of {term*12} payments</p>
                 <p className="text-[#1D87A1] font-bold text-base">
-                  {loanInfo ? formatCurrencyFull(loanInfo.totalPayments) : "$0.00"}
+                  {formatCurrencyFull(loanInfo.totalPayments)}
                 </p>
               </div>
               <div className="bg-[#F8FAFB] rounded-xl p-3 text-center">
                 <p className="text-gray-400 text-[10px] uppercase tracking-wider">Payoff Date</p>
                 <p className="text-[#1D87A1] font-bold text-base">
-                  {loanInfo ? loanInfo.payoffDate : "—"}
+                  {loanInfo.payoffDate}
                 </p>
               </div>
             </div>
@@ -440,15 +356,6 @@ export default function AmortizationSchedule() {
   return (
     <section className="w-full bg-white py-2">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-8"
-        >
-          <h2 className="text-2xl md:text-3xl font-bold text-white">Cost Breakdown</h2>
-        </motion.div>
-
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}

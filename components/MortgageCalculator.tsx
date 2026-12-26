@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { Doughnut } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -9,6 +9,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
+import { estimatePayment, TAX_RATE, INSURANCE_RATE } from "@/lib/mortgage-math";
 
 // Register Chart.js components
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -36,118 +37,64 @@ const formatPercentage = (value: number): string => {
   return `${value.toFixed(1)}%`;
 };
 
-// --- Types ---
-interface Results {
-  principalAndInterest: number;
-  pmi: number;
-  monthlyTax: number;
-  monthlyInsurance: number;
-  totalMonthly: number;
-  loanAmount: number;
-  downPayment: number;
-  downPaymentPercent: number;
-}
-
 const loanTypes = ["Conv", "FHA", "VA", "USDA", "Jumbo"];
+const terms = [10, 15, 20, 25, 30];
 
-export default function MortgageCalculator() {
-  // --- State ---
-  const [activeTab, setActiveTab] = useState("Conv");
-  const [price, setPrice] = useState(890000);
-  const [downPaymentPercent, setDownPaymentPercent] = useState(0.56);
-  const [interestRate, setInterestRate] = useState(4.875);
-  const [term, setTerm] = useState(30);
-  const [results, setResults] = useState<Results>({
-    principalAndInterest: 0,
-    pmi: 0,
-    monthlyTax: 0,
-    monthlyInsurance: 0,
-    totalMonthly: 0,
-    loanAmount: 0,
-    downPayment: 0,
-    downPaymentPercent: 0,
+export type MortgageCalculatorProps = {
+  price: number;
+  setPrice: (v: number) => void;
+  downPaymentPercent: number;
+  setDownPaymentPercent: (v: number) => void;
+  interestRate: number;
+  setInterestRate: (v: number) => void;
+  term: number;
+  setTerm: (v: number) => void;
+  loanType: string;
+  setLoanType: (v: string) => void;
+};
+
+export default function MortgageCalculator({
+  price,
+  setPrice,
+  downPaymentPercent,
+  setDownPaymentPercent,
+  interestRate,
+  setInterestRate,
+  term,
+  setTerm,
+  loanType: activeTab,
+  setLoanType: setActiveTab,
+}: MortgageCalculatorProps) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // Calculated during render, so the payment is right from the first paint
+  // (it used to start at $0.00 until a timer finished).
+  const results = estimatePayment({
+    price,
+    downPaymentPercent,
+    interestRate,
+    term,
+    loanType: activeTab,
   });
-  const [isCalculating, setIsCalculating] = useState(false);
-
-  // --- Calculation Logic ---
-  const calculateMortgage = () => {
-    setIsCalculating(true);
-
-    setTimeout(() => {
-      const downPayment = price * (downPaymentPercent / 100);
-      let loanAmount = price - downPayment;
-      const monthlyRate = interestRate / 100 / 12;
-      const numPayments = term * 12;
-
-      // 1. Standard Principal & Interest
-      let principalAndInterest = 0;
-      if (monthlyRate === 0) {
-        principalAndInterest = loanAmount / numPayments;
-      } else {
-        principalAndInterest =
-          (loanAmount *
-            monthlyRate *
-            Math.pow(1 + monthlyRate, numPayments)) /
-          (Math.pow(1 + monthlyRate, numPayments) - 1);
-      }
-
-      // 2. Loan Type Specific Adjustments
-      let pmi = 0;
-
-      if (activeTab === "Conv") {
-        if (downPaymentPercent < 20) {
-          pmi = (loanAmount * 0.005) / 12;
-        }
-      } else if (activeTab === "FHA") {
-        pmi = (loanAmount * 0.0085) / 12;
-      } else if (activeTab === "VA") {
-        pmi = 0;
-      } else if (activeTab === "USDA") {
-        pmi = (loanAmount * 0.0035) / 12;
-      } else if (activeTab === "Jumbo") {
-        if (downPaymentPercent < 20) {
-          pmi = (loanAmount * 0.006) / 12;
-        }
-      }
-
-      // 3. Property Tax & Insurance (based on price)
-      const monthlyTax = (price * 0.012) / 12;
-      const monthlyInsurance = (price * 0.005) / 12;
-
-      const totalMonthly =
-        principalAndInterest + pmi + monthlyTax + monthlyInsurance;
-
-      setResults({
-        principalAndInterest,
-        pmi,
-        monthlyTax,
-        monthlyInsurance,
-        totalMonthly,
-        loanAmount,
-        downPayment,
-        downPaymentPercent,
-      });
-      setIsCalculating(false);
-    }, 300);
-  };
-
-  useEffect(() => {
-    calculateMortgage();
-  }, [price, downPaymentPercent, interestRate, term, activeTab]);
 
   // --- Chart Data ---
   const totalMonthly = results.totalMonthly || 1;
 
+  const breakdownItems = [
+    { label: "Principal & Int", value: results.principalAndInterest, color: "#1D87A1" },
+    { label: "Property Tax", value: results.monthlyTax, color: "#30ACBF" },
+    { label: "Insurance", value: results.monthlyInsurance, color: "#2D89A1" },
+    ...(results.pmi > 0
+      ? [{ label: "Mortgage Ins.", value: results.pmi, color: "#7CCBD8" }]
+      : []),
+  ].map((item) => ({ ...item, percentage: (item.value / totalMonthly) * 100 }));
+
   const chartData = {
-    labels: ["Principal & Int", "Property Tax", "Insurance"],
+    labels: breakdownItems.map((i) => i.label),
     datasets: [
       {
-        data: [
-          results.principalAndInterest,
-          results.monthlyTax,
-          results.monthlyInsurance,
-        ],
-        backgroundColor: ["#1D87A1", "#30ACBF", "#2D89A1"],
+        data: breakdownItems.map((i) => i.value),
+        backgroundColor: breakdownItems.map((i) => i.color),
         borderColor: "#ffffff",
         borderWidth: 2,
       },
@@ -173,25 +120,6 @@ export default function MortgageCalculator() {
       },
     },
   };
-
-  // --- Breakdown Items for Table ---
-  const breakdownItems = [
-    {
-      label: "Principal & Int",
-      value: results.principalAndInterest,
-      percentage: (results.principalAndInterest / totalMonthly) * 100,
-    },
-    {
-      label: "Property Tax",
-      value: results.monthlyTax,
-      percentage: (results.monthlyTax / totalMonthly) * 100,
-    },
-    {
-      label: "Insurance",
-      value: results.monthlyInsurance,
-      percentage: (results.monthlyInsurance / totalMonthly) * 100,
-    },
-  ];
 
   // --- Render ---
   return (
@@ -262,6 +190,7 @@ export default function MortgageCalculator() {
                     </span>
                   </div>
                   <input
+                    aria-label="Property price"
                     type="range"
                     min="50000"
                     max="2000000"
@@ -299,6 +228,7 @@ export default function MortgageCalculator() {
                     </div>
                   </div>
                   <input
+                    aria-label="Down payment percent"
                     type="range"
                     min="0"
                     max="50"
@@ -331,6 +261,7 @@ export default function MortgageCalculator() {
                     </span>
                   </div>
                   <input
+                    aria-label="Interest rate"
                     type="range"
                     min="0.5"
                     max="12"
@@ -356,29 +287,51 @@ export default function MortgageCalculator() {
 
                 {/* Advanced Link */}
                 <div className="text-right">
-                  <button className="text-[#1D87A1] text-sm font-medium hover:underline inline-flex items-center gap-1 transition-all">
-                    Advanced <ChevronDown size={16} />
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvanced(!showAdvanced)}
+                    aria-expanded={showAdvanced}
+                    aria-controls="mortgage-advanced"
+                    className="text-[#1D87A1] text-sm font-medium hover:underline inline-flex items-center gap-1 transition-all"
+                  >
+                    Advanced
+                    <span className={`transition-transform ${showAdvanced ? "rotate-180" : ""}`}>
+                      <ChevronDown size={16} />
+                    </span>
                   </button>
                 </div>
+                {showAdvanced && (
+                  <div id="mortgage-advanced" className="space-y-3">
+                    <div className="flex justify-between items-center gap-4">
+                      <label htmlFor="mortgage-term" className="text-gray-700 font-medium text-sm">
+                        Loan Term
+                      </label>
+                      <select
+                        id="mortgage-term"
+                        value={term}
+                        onChange={(e) => setTerm(parseInt(e.target.value))}
+                        className="p-2 rounded-lg border border-gray-200 focus:border-[#1D87A1] outline-none text-sm"
+                      >
+                        {terms.map((t) => (
+                          <option key={t} value={t}>
+                            {t} years
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <p className="text-xs text-gray-500 leading-relaxed">
+                      Estimates use yearly property tax of {TAX_RATE}% and
+                      homeowners insurance of {INSURANCE_RATE}% of the property
+                      price. Mortgage insurance is estimated by loan type and
+                      down payment. Upfront fees are not included.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Right: Chart + Breakdown (Integrated) */}
               <div className="lg:col-span-2 bg-[#F8FAFB] rounded-2xl p-6 flex flex-col items-center">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={isCalculating ? "loading" : "results"}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="w-full"
-                  >
-                    {isCalculating ? (
-                      <div className="flex items-center justify-center py-12">
-                        <div className="w-12 h-12 border-4 border-[#1D87A1]/20 border-t-[#1D87A1] rounded-full animate-spin" />
-                      </div>
-                    ) : (
-                      <>
+                <div className="w-full" aria-live="polite">
                         {/* Doughnut Chart with Total in Center */}
                         <div className="relative w-48 h-48 mx-auto">
                           <Doughnut data={chartData} options={chartOptions} />
@@ -413,10 +366,7 @@ export default function MortgageCalculator() {
                             </div>
                           ))}
                         </div>
-                      </>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
+                </div>
               </div>
             </div>
           </div>

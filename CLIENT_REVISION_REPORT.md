@@ -117,3 +117,26 @@ Decisions confirmed with the requester:
 - Form submission destination(s) for Contact, Review Us, Quick Quote and the Buy a Home application.
 - Privacy Policy and Terms of Service pages or URLs, and compliance review of the consent wording.
 - Current PDF forms, the app download link, About Us content, and confirmation of the brand name.
+
+---
+
+# Round 3 – Verification and fixes (Dec 27, 2026)
+
+This section replaces earlier statements where they differ.
+
+## Fixed
+- **Homepage calculator:** showed $0.00 until a timer ran; now calculated during render. One "Mortgage Payment Calculator" heading instead of two. Mortgage insurance was in the total but missing from the breakdown. "Advanced" did nothing; it now sets the loan term. The schedule ignored the sliders and subtracted the whole payment from principal (a 30-year loan was shown as paid off in 13 years). Starting example is now $350,000, 3% down, 6.5%, used by both the calculator and the schedule.
+- **Calculators:** the nine missing tools were built (`lib/mortgage-math.ts`, `lib/calculator-tools.ts`, `components/CalculatorTool.tsx`).
+- **About Us:** `/about` is now a page, not a redirect. It uses existing site copy and supplied contact details only. The client still needs to approve it.
+- **Online Forms:** the three PDF buttons link to the official Form 1003 PDFs on Fannie Mae's site.
+- **Buy a Home wizard:** no longer shows "Thank you" unless the request was accepted. Wording and steps unchanged.
+- **Blog:** 17 pages of repeated articles reduced to the real page count.
+- **Footer Disclaimer** opens the existing disclaimer. **Tablet menu** no longer runs off the screen.
+
+## Waiting for the client
+- Form destinations: `NEXT_PUBLIC_CONTACT_FORM_ENDPOINT`, `NEXT_PUBLIC_REVIEW_FORM_ENDPOINT`, `NEXT_PUBLIC_QUOTE_FORM_ENDPOINT` are not set in Vercel, so no form is delivered yet.
+- Privacy Policy and Terms of Service pages.
+- Evidence for "$150 M", "97%" and "10-DAY", or approval to remove them.
+- Mortgage Basics: 16 Learn More links have no destination (page left unchanged as instructed).
+- Loanzify app and its `/download` link (404).
+- Approval of FAQ, Blog, Online Forms and About Us copy.

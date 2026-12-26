@@ -62,24 +62,29 @@ export default function OnlineFormsPage() {
     }
   };
 
+  // Official Form 1003 PDFs, linked from Fannie Mae's URLA page so visitors
+  // always get the current version.
   const forms = [
     {
       title: "Uniform Residential Loan Application",
       description:
         "This standard application collects information about your income, employment, assets, debts and the property you intend to finance. Complete it with guidance from your mortgage professional and submit sensitive information through an approved secure channel.",
       icon: FileText,
+      href: "https://singlefamily.fanniemae.com/media/document/pdf/form-1003-4",
     },
     {
       title: "Uniform Residential Loan Application — Unmarried Addendum",
       description:
         "This supplemental form may be requested in certain circumstances to clarify information relevant to an unmarried borrower’s application and property rights. Your loan officer can explain whether it applies to your situation.",
       icon: File,
+      href: "https://singlefamily.fanniemae.com/media/document/pdf/1003-unmarried-addendum",
     },
     {
       title: "Uniform Residential Loan Application — Additional Borrower",
       description:
         "This form gathers information about an additional applicant who will be included in the mortgage application. Each borrower may need to provide separate financial and employment details to support the review.",
       icon: File,
+      href: "https://singlefamily.fanniemae.com/media/document/pdf/1003-additional-borrower",
     },
   ];
 
@@ -162,10 +167,15 @@ export default function OnlineFormsPage() {
                         </p>
                       </div>
                     </div>
-                    <button className="flex-shrink-0 self-end sm:self-center flex items-center gap-2 px-4 py-1.5 text-xs font-medium text-[#1D87A1] hover:bg-[#1D87A1]/10 rounded-lg transition-colors">
+                    <a
+                      href={form.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Download PDF: ${form.title}`}
+                      className="flex-shrink-0 self-end sm:self-center flex items-center gap-2 px-4 py-1.5 text-xs font-medium text-[#1D87A1] hover:bg-[#1D87A1]/10 rounded-lg transition-colors">
                       <Download size={14} />
                       Download PDF
-                    </button>
+                    </a>
                   </motion.div>
                 ))}
               </div>
