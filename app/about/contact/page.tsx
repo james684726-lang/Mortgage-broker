@@ -7,7 +7,10 @@ import {
   Phone,
   Mail,
   Send,
+  Printer,
+  BadgeCheck,
 } from "lucide-react";
+import Social from "@/components/social";
 import { company, phoneHref, hasContactDetails } from "@/lib/company";
 import { submitForm, type SubmitResult } from "@/lib/forms";
 import { FormStatus } from "@/components/FormStatus";
@@ -66,11 +69,27 @@ export default function ContactPage() {
 
               {/* Details come from lib/company.ts; unapproved values stay hidden. */}
               <div className="space-y-5">
+                {company.loanOfficer && (
+                  <div className="flex items-start gap-3">
+                    <BadgeCheck size={20} className="mt-0.5 flex-shrink-0 text-white/70" />
+                    <p className="text-sm leading-relaxed text-white/90">
+                      {company.loanOfficer.name}
+                      <br />
+                      NMLS# {company.loanOfficer.nmls}
+                    </p>
+                  </div>
+                )}
+
                 {company.address && (
                   <div className="flex items-start gap-3">
                     <MapPin size={20} className="mt-1 flex-shrink-0 text-white/70" />
                     <div>
-                      <p className="text-sm leading-relaxed text-white/90">
+                      <a
+                        href={company.address.mapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-sm leading-relaxed text-white/90 hover:underline"
+                      >
                         {company.address.line1}
                         {company.address.line2 && (
                           <>
@@ -78,7 +97,7 @@ export default function ContactPage() {
                             {company.address.line2}
                           </>
                         )}
-                      </p>
+                      </a>
                     </div>
                   </div>
                 )}
@@ -89,6 +108,13 @@ export default function ContactPage() {
                     <a href={phoneHref(company.phone)} className="text-sm text-white/90 hover:underline">
                       Phone: {company.phone}
                     </a>
+                  </div>
+                )}
+
+                {company.fax && (
+                  <div className="flex items-center gap-3">
+                    <Printer size={20} className="flex-shrink-0 text-white/70" />
+                    <p className="text-sm text-white/90">Fax: {company.fax}</p>
                   </div>
                 )}
 
@@ -109,6 +135,10 @@ export default function ContactPage() {
                     </p>
                   </div>
                 )}
+              </div>
+
+              <div className="mt-6 flex gap-5">
+                <Social />
               </div>
 
               {/* Decorative line */}

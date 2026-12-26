@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, Printer, BadgeCheck } from "lucide-react";
 import Image from "next/image";
 import Social from "./social";
 import { company, phoneHref, hasContactDetails } from "@/lib/company";
@@ -116,6 +116,16 @@ export function Footer() {
             <h3 className="font-bold text-white mb-4">Contact</h3>
             {/* Details come from lib/company.ts; unapproved values stay hidden. */}
             <ul className="space-y-3">
+              {company.loanOfficer && (
+                <li className="flex items-start gap-3">
+                  <BadgeCheck size={16} className="text-primary flex-shrink-0 mt-1" />
+                  <span className="text-white text-sm">
+                    {company.loanOfficer.name}
+                    <br />
+                    NMLS# {company.loanOfficer.nmls}
+                  </span>
+                </li>
+              )}
               {company.phone && (
                 <li className="flex items-start gap-3">
                   <Phone size={16} className="text-primary flex-shrink-0 mt-1" />
@@ -125,6 +135,12 @@ export function Footer() {
                   >
                     {company.phone}
                   </a>
+                </li>
+              )}
+              {company.fax && (
+                <li className="flex items-start gap-3">
+                  <Printer size={16} className="text-primary flex-shrink-0 mt-1" />
+                  <span className="text-white text-sm">Fax: {company.fax}</span>
                 </li>
               )}
               {company.email && (
@@ -141,10 +157,15 @@ export function Footer() {
               {company.address && (
                 <li className="flex items-start gap-3">
                   <MapPin size={16} className="text-primary flex-shrink-0 mt-1" />
-                  <span className="text-white text-sm">
+                  <a
+                    href={company.address.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-primary transition-colors text-sm"
+                  >
                     {company.address.line1}
                     {company.address.line2 ? `, ${company.address.line2}` : ""}
-                  </span>
+                  </a>
                 </li>
               )}
               {!hasContactDetails && (
