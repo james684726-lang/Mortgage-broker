@@ -71,7 +71,7 @@ export function HeroSection() {
     <section
       className="relative min-h-screen flex items-center justify-center overflow-hidden text-white py-20 md:py-32"
       style={{
-        background: "linear-gradient(to right, #1D87A1, #30ACBF, #2D89A1)/20",
+        backgroundColor: "#06222B",
       }}
     >
       {/* ===== BACKGROUND IMAGE ===== */}
@@ -80,9 +80,11 @@ export function HeroSection() {
           src="/img/hero.png"
           alt="Hero background"
           fill
-          className="object-cover opacity-50" // adjust opacity (0–1) as needed
+          className="object-cover opacity-90"
           priority // loads faster
         />
+        {/* Dark overlay keeps the white text readable over the photo */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#041A21]/80 via-[#06222B]/65 to-[#041A21]/85" />
       </div>
 
       {/* Animated background orbs (z-index above image) */}
