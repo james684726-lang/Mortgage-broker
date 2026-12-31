@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Smartphone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -112,11 +112,10 @@ export default function DashboardSection() {
               viewport={{ once: true }}
             >
               <Link
-                href="/download"
+                href="/about/contact"
                 className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#1D87A1]  via-[#30ACBF] to-[#2D89A1] text-white rounded-full font-semibold shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 active:scale-95"
               >
-                <Smartphone size={22} />
-                Download the App
+                Get Started
                 <ArrowRight
                   size={20}
                   className="group-hover:translate-x-1 transition-transform"
